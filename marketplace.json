@@ -4,32 +4,32 @@
     {
       "name": "token-status",
       "source": "./plugins/token-status",
-      "version": "0.2.0",
-      "description": "在 ZCode 输入框下方显示实时 token/s 与首字延时；配合「输入框 Token 用量」插件显示当前对话累计 tokens 与缓存命中率。",
+      "version": "0.3.0",
+      "description": "在 ZCode 输入框下方显示本对话轮数/步数与实时 token/s；配合「输入框 Token 用量」插件显示累计 tokens 与缓存命中率。",
       "displayName": "输入框 Token 速度",
       "displayName_i18n": {
         "zh-CN": "输入框 Token 速度",
         "en-US": "Composer Token Speed"
       },
       "description_i18n": {
-        "zh-CN": "在 ZCode 输入框下方显示实时 token/s 与首字延时；配合「输入框 Token 用量」插件显示当前对话累计 tokens 与缓存命中率。",
-        "en-US": "Shows live tokens/s and time to first token under the ZCode composer. Install Composer Token Usage for cumulative tokens and cache hit rate."
+        "zh-CN": "在 ZCode 输入框下方显示本对话轮数/步数与实时 token/s；配合「输入框 Token 用量」插件显示累计 tokens 与缓存命中率。",
+        "en-US": "Shows conversation turns/steps and live tokens/s under the ZCode composer. Install Composer Token Usage for cumulative tokens and cache hit rate."
       },
       "category": "utilities"
     },
     {
       "name": "token-usage",
       "source": "./plugins/token-usage",
-      "version": "0.1.0",
-      "description": "在 ZCode 输入框下方显示当前对话累计消耗的 tokens 与缓存命中率；配合「输入框 Token 速度」插件使用。",
+      "version": "0.2.0",
+      "description": "在 ZCode 输入框下方显示当前对话累计 tokens 与缓存命中率；配合「输入框 Token 速度」插件显示轮数/步数与实时速度。",
       "displayName": "输入框 Token 用量",
       "displayName_i18n": {
         "zh-CN": "输入框 Token 用量",
         "en-US": "Composer Token Usage"
       },
       "description_i18n": {
-        "zh-CN": "在 ZCode 输入框下方显示当前对话累计消耗的 tokens 与缓存命中率；配合「输入框 Token 速度」插件使用。",
-        "en-US": "Shows cumulative conversation tokens and cache hit rate under the ZCode composer. Pair with Composer Token Speed."
+        "zh-CN": "在 ZCode 输入框下方显示当前对话累计 tokens 与缓存命中率；配合「输入框 Token 速度」插件显示轮数/步数与实时速度。",
+        "en-US": "Shows cumulative conversation tokens and cache hit rate under the ZCode composer. Pair with Composer Token Speed for turns/steps and live speed."
       },
       "category": "utilities"
     }

@@ -1,7 +1,7 @@
 {
   "name": "token-usage",
-  "version": "0.1.0",
-  "description": "在 ZCode 输入框下方显示当前对话累计消耗的 tokens 与缓存命中率；配合「输入框 Token 速度」插件使用。",
+  "version": "0.2.0",
+  "description": "在 ZCode 输入框下方显示当前对话累计 tokens 与缓存命中率；配合「输入框 Token 速度」插件显示轮数/步数与实时速度。",
   "author": {
     "name": "linxun"
   },
