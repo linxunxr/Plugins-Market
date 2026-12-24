@@ -7,6 +7,7 @@ ZCode 插件集合，同时作为可添加的本地/GitHub 插件市场清单仓
 
 | 日期       | 变更内容                                                                                                                                       |
 | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-24 | 新增 Apache-2.0 许可证：仓库根目录 LICENSE 文件，manifest 增加 license 字段与 README 许可说明                                                  |
 | 2026-12-24 | 拆分 Token 展示：token-status 升 0.2.0 只显示速度与首字，新增 token-usage 0.1.0 显示累计 tokens 与缓存命中率（单胶囊宽度受限，放一起会被截断） |
 | 2026-12-24 | 初版：新增「输入框 Token 统计」插件 token-status 0.1.0，建立市场清单与仓库说明                                                                 |
 
@@ -29,6 +30,7 @@ ZCode 插件集合，同时作为可添加的本地/GitHub 插件市场清单仓
 ```text
 Plugins-Market/
   marketplace.json                 市场清单：列出 plugins[] 及其相对路径与展示信息
+  LICENSE                          Apache-2.0 许可证全文
   plugins/
     token-status/
       .zcode-plugin/plugin.json    插件 manifest（扩展字段 extension + slots）
@@ -48,3 +50,7 @@ Plugins-Market/
 - ZCode 端更新：在插件市场的「市场源」里刷新 `plugins-market`，再到插件详情页点「更新」
 - 扩展类插件注意：`plugin.json` 的 `extension.engines.zcode` 填的是扩展 API 版本（当前宿主为 `1.4.0`，填 `^1.4.0`），不是 ZCode 应用版本号
 - 不要提交密钥、账号或本机绝对路径；插件运行数据由 ZCode 管理
+
+## 许可证
+
+本项目采用 [Apache License 2.0](LICENSE) 开源协议，可自由使用、修改与再分发，需保留版权与许可声明。
