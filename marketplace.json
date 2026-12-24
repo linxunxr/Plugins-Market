@@ -1,0 +1,21 @@
+{
+  "name": "plugins-market",
+  "plugins": [
+    {
+      "name": "token-status",
+      "source": "./plugins/token-status",
+      "version": "0.1.0",
+      "description": "在 ZCode 输入框下方显示实时 token/s、首字延时，以及当前对话累计消耗的 tokens 和缓存命中率。",
+      "displayName": "输入框 Token 统计",
+      "displayName_i18n": {
+        "zh-CN": "输入框 Token 统计",
+        "en-US": "Composer Token Stats"
+      },
+      "description_i18n": {
+        "zh-CN": "在 ZCode 输入框下方显示实时 token/s、首字延时，以及当前对话累计消耗的 tokens 和缓存命中率。",
+        "en-US": "Shows live tokens/s, TTFT, cumulative conversation tokens and cache hit rate under the ZCode composer."
+      },
+      "category": "utilities"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "name": "token-status",
+  "version": "0.1.0",
+  "description": "在 ZCode 输入框下方显示实时 token/s、首字延时，以及当前对话累计消耗的 tokens 和缓存命中率。",
+  "author": {
+    "name": "linxun"
+  },
+  "extension": {
+    "engines": {
+      "zcode": "^1.4.0"
+    },
+    "main": "extension/main.mjs",
+    "activationEvents": ["onAvailable"],
+    "contributes": {
+      "commands": [
+        {
+          "id": "refresh",
+          "title": {
+            "zh-CN": "刷新 Token 统计",
+            "en-US": "Refresh token usage"
+          }
+        }
+      ]
+    }
+  },
+  "slots": {
+    "composer.status": [
+      {
+        "id": "token-stats",
+        "target": {
+          "command": "refresh"
+        },
+        "title": {
+          "zh-CN": "Token 统计",
+          "en-US": "Token usage"
+        },
+        "icon": "gauge",
+        "order": 0
+      }
+    ]
+  }
+}
