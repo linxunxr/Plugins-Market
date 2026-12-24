@@ -1,0 +1,43 @@
+{
+  "name": "token-activity",
+  "version": "0.1.0",
+  "description": "在 ZCode 输入框下方显示本对话轮数与步数（一步 = 一次模型请求）；配合「输入框 Token 速度」「输入框 Token 用量」插件使用。",
+  "author": {
+    "name": "linxun"
+  },
+  "license": "Apache-2.0",
+  "extension": {
+    "engines": {
+      "zcode": "^1.4.0"
+    },
+    "main": "extension/main.mjs",
+    "activationEvents": ["onAvailable"],
+    "contributes": {
+      "commands": [
+        {
+          "id": "refresh",
+          "title": {
+            "zh-CN": "刷新 Token 活动",
+            "en-US": "Refresh token activity"
+          }
+        }
+      ]
+    }
+  },
+  "slots": {
+    "composer.status": [
+      {
+        "id": "token-activity",
+        "target": {
+          "command": "refresh"
+        },
+        "title": {
+          "zh-CN": "Token 活动",
+          "en-US": "Token activity"
+        },
+        "icon": "activity",
+        "order": -11
+      }
+    ]
+  }
+}

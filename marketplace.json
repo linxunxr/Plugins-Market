@@ -4,32 +4,48 @@
     {
       "name": "token-status",
       "source": "./plugins/token-status",
-      "version": "0.3.0",
-      "description": "在 ZCode 输入框下方显示本对话轮数/步数与实时 token/s；配合「输入框 Token 用量」插件显示累计 tokens 与缓存命中率。",
+      "version": "0.4.0",
+      "description": "在 ZCode 输入框下方显示实时 token/s 与首字延时，悬停看模型用时、工具用时、平均首字与平均速度；配合「Token 活动」「输入框 Token 用量」插件使用。",
       "displayName": "输入框 Token 速度",
       "displayName_i18n": {
         "zh-CN": "输入框 Token 速度",
         "en-US": "Composer Token Speed"
       },
       "description_i18n": {
-        "zh-CN": "在 ZCode 输入框下方显示本对话轮数/步数与实时 token/s；配合「输入框 Token 用量」插件显示累计 tokens 与缓存命中率。",
-        "en-US": "Shows conversation turns/steps and live tokens/s under the ZCode composer. Install Composer Token Usage for cumulative tokens and cache hit rate."
+        "zh-CN": "在 ZCode 输入框下方显示实时 token/s 与首字延时，悬停看模型用时、工具用时、平均首字与平均速度；配合「Token 活动」「输入框 Token 用量」插件使用。",
+        "en-US": "Shows live tokens/s and time to first token under the ZCode composer, with session timings in the tooltip. Pair with Composer Token Activity and Composer Token Usage."
       },
       "category": "utilities"
     },
     {
       "name": "token-usage",
       "source": "./plugins/token-usage",
-      "version": "0.2.0",
-      "description": "在 ZCode 输入框下方显示当前对话累计 tokens 与缓存命中率；配合「输入框 Token 速度」插件显示轮数/步数与实时速度。",
+      "version": "0.3.0",
+      "description": "在 ZCode 输入框下方显示当前对话累计 tokens 与缓存命中率；配合「Token 活动」「输入框 Token 速度」插件显示轮数/步数与实时速度。",
       "displayName": "输入框 Token 用量",
       "displayName_i18n": {
         "zh-CN": "输入框 Token 用量",
         "en-US": "Composer Token Usage"
       },
       "description_i18n": {
-        "zh-CN": "在 ZCode 输入框下方显示当前对话累计 tokens 与缓存命中率；配合「输入框 Token 速度」插件显示轮数/步数与实时速度。",
-        "en-US": "Shows cumulative conversation tokens and cache hit rate under the ZCode composer. Pair with Composer Token Speed for turns/steps and live speed."
+        "zh-CN": "在 ZCode 输入框下方显示当前对话累计 tokens 与缓存命中率；配合「Token 活动」「输入框 Token 速度」插件显示轮数/步数与实时速度。",
+        "en-US": "Shows cumulative conversation tokens and cache hit rate under the ZCode composer. Pair with Composer Token Activity and Composer Token Speed."
+      },
+      "category": "utilities"
+    },
+    {
+      "name": "token-activity",
+      "source": "./plugins/token-activity",
+      "version": "0.1.0",
+      "description": "在 ZCode 输入框下方显示本对话轮数与步数（一步 = 一次模型请求）；配合「输入框 Token 速度」「输入框 Token 用量」插件使用。",
+      "displayName": "输入框 Token 活动",
+      "displayName_i18n": {
+        "zh-CN": "输入框 Token 活动",
+        "en-US": "Composer Token Activity"
+      },
+      "description_i18n": {
+        "zh-CN": "在 ZCode 输入框下方显示本对话轮数与步数（一步 = 一次模型请求）；配合「输入框 Token 速度」「输入框 Token 用量」插件使用。",
+        "en-US": "Shows conversation turns and steps (one step per model request) under the ZCode composer, with session timings in the tooltip. Pair with Composer Token Speed and Composer Token Usage."
       },
       "category": "utilities"
     }

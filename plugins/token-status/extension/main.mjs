@@ -26,9 +26,11 @@ export function deactivate() {
 }
 
 function createRuntime(ctx) {
-  // token-status 与 token-usage 共用同一份扩展脚本，按插件 ID 区分显示哪一半指标
-  const isUsage = String(ctx.extension?.id ?? '').includes('token-usage');
-  const slotId = isUsage ? 'token-usage' : 'token-stats';
+  // token-status、token-usage、token-activity 共用同一份扩展脚本，按插件 ID 区分显示哪部分指标
+  const pluginId = String(ctx.extension?.id ?? '');
+  const isUsage = pluginId.includes('token-usage');
+  const isActivity = pluginId.includes('token-activity');
+  const slotId = isUsage ? 'token-usage' : isActivity ? 'token-activity' : 'token-stats';
   const states = new Map();
   const timers = new Set();
   const stops = [];
@@ -361,35 +363,31 @@ function createRuntime(ctx) {
         if (hitPercent !== null) {
           candidates.push(`${amount} tok · 缓存命中 ${hitPercent}%`);
           candidates.push(`${amount} tok·缓存命中${hitPercent}%`);
-          candidates.push(`${amount}·缓存命中${hitPercent}%`);
           candidates.push(`${amount} tok·缓存${hitPercent}%`);
+          candidates.push(`${amount}·缓存命中${hitPercent}%`);
           candidates.push(`${amount}·缓存${hitPercent}%`);
         }
         candidates.push(`${amount} tok`, amount);
         text = pickCapsuleText(candidates);
       }
+    } else if (isActivity) {
+      if (state.turns > 0 && state.steps > 0) {
+        candidates.push(`${state.turns}轮 ${state.steps}步`, `${state.turns}轮${state.steps}步`);
+      } else if (state.steps > 0) {
+        candidates.push(`${state.steps}步`);
+      } else if (state.turns > 0) {
+        candidates.push(`${state.turns}轮`);
+      }
+      text = pickCapsuleText(candidates);
     } else {
       const tps = formatTpsText(state.lastTps);
       const ttft =
         state.phase !== 'streaming' && state.lastTtftMs !== null ? formatTtft(state.lastTtftMs) : null;
-      const tpsShort = formatTps(state.lastTps);
-      if (state.turns > 0 && state.steps > 0) {
-        if (tpsShort !== null) {
-          candidates.push(`${state.turns}轮 ${state.steps}步 · ${tps}`);
-          candidates.push(`${state.turns}轮 ${state.steps}步·${tpsShort}tps`);
-          candidates.push(`${state.turns}轮${state.steps}步·${tpsShort}tps`);
-          candidates.push(`${state.steps}步·${tpsShort}tps`);
-          candidates.push(`${state.turns}轮·${tpsShort}tps`);
-        }
-        candidates.push(`${state.turns}轮 ${state.steps}步`);
-      }
       if (tps && ttft) {
         candidates.push(`${tps} · ${ttft}`);
-      } else if (tps) {
-        candidates.push(tps);
-      } else if (ttft) {
-        candidates.push(ttft);
       }
+      if (tps) candidates.push(tps);
+      if (ttft) candidates.push(ttft);
       text = pickCapsuleText(candidates);
     }
     text = clip(text, MAX_TEXT);
@@ -400,9 +398,30 @@ function createRuntime(ctx) {
     return { text, tooltip: clip(buildTooltip(state), MAX_TOOLTIP), visible: true };
   }
 
+  function sessionSummaryParts(state) {
+    const parts = [];
+    const modelDuration = formatDuration(state.modelMs);
+    if (modelDuration) parts.push(`模型用时 ${modelDuration}`);
+    const toolDuration = formatDuration(state.toolMs);
+    if (toolDuration) parts.push(`工具用时 ${toolDuration}`);
+    if (state.avgTtftMs !== null) {
+      const avgTtft = formatTtft(state.avgTtftMs);
+      if (avgTtft) parts.push(`平均首字 ${avgTtft}`);
+    }
+    const avgTpsText = formatTpsText(state.avgTps);
+    if (avgTpsText) parts.push(`平均速度 ${avgTpsText}`);
+    return parts;
+  }
+
   function buildTooltip(state) {
     const lines = [];
-    if (isUsage) {
+    if (isActivity) {
+      if (state.turns > 0 || state.steps > 0) {
+        lines.push(`本对话：${state.turns} 轮 ${state.steps} 步`);
+      }
+      const session = sessionSummaryParts(state);
+      if (session.length > 0) lines.push(`会话：${session.join(' · ')}`);
+    } else if (isUsage) {
       const totals = state.totals;
       if (totals) {
         const detail = [`输入 ${formatTokens(totals.input)}`, `输出 ${formatTokens(totals.output)}`];
@@ -431,17 +450,7 @@ function createRuntime(ctx) {
         turn.push(`输出 ${formatTokens(state.lastOutputTokens)} tok`);
       }
       if (turn.length > 0) lines.push(`本轮：${turn.join(' · ')}`);
-      const session = [];
-      const modelDuration = formatDuration(state.modelMs);
-      if (modelDuration) session.push(`模型用时 ${modelDuration}`);
-      const toolDuration = formatDuration(state.toolMs);
-      if (toolDuration) session.push(`工具用时 ${toolDuration}`);
-      if (state.avgTtftMs !== null) {
-        const avgTtft = formatTtft(state.avgTtftMs);
-        if (avgTtft) session.push(`平均首字 ${avgTtft}`);
-      }
-      const avgTpsText = formatTpsText(state.avgTps);
-      if (avgTpsText) session.push(`平均速度 ${avgTpsText}`);
+      const session = sessionSummaryParts(state);
       if (session.length > 0) lines.push(`会话：${session.join(' · ')}`);
     }
     if (state.model && (state.model.providerId || state.model.modelId)) {
