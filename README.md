@@ -5,15 +5,17 @@ ZCode 插件集合，同时作为可添加的本地/GitHub 插件市场清单仓
 
 ## 更新记录
 
-| 日期       | 变更内容                                                                       |
-| ---------- | ------------------------------------------------------------------------------ |
-| 2026-12-24 | 初版：新增「输入框 Token 统计」插件 token-status 0.1.0，建立市场清单与仓库说明 |
+| 日期       | 变更内容                                                                                                                                       |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-24 | 拆分 Token 展示：token-status 升 0.2.0 只显示速度与首字，新增 token-usage 0.1.0 显示累计 tokens 与缓存命中率（单胶囊宽度受限，放一起会被截断） |
+| 2026-12-24 | 初版：新增「输入框 Token 统计」插件 token-status 0.1.0，建立市场清单与仓库说明                                                                 |
 
 ## 插件列表
 
-| 插件                              | 版本  | 说明                                                                                              | 源码                   |
-| --------------------------------- | ----- | ------------------------------------------------------------------------------------------------- | ---------------------- |
-| 输入框 Token 统计（token-status） | 0.1.0 | 在 ZCode 输入框下方状态栏显示实时 token/s 与本对话累计 tokens，悬停查看首字延时、缓存命中率等明细 | `plugins/token-status` |
+| 插件                              | 版本  | 说明                                                                                 | 源码                   |
+| --------------------------------- | ----- | ------------------------------------------------------------------------------------ | ---------------------- |
+| 输入框 Token 速度（token-status） | 0.2.0 | 输入框下方显示实时 token/s 与首字延时；配合 token-usage 显示累计 tokens 与缓存命中率 | `plugins/token-status` |
+| 输入框 Token 用量（token-usage）  | 0.1.0 | 输入框下方显示当前对话累计 tokens 与缓存命中率；配合 token-status 显示速度与首字     | `plugins/token-usage`  |
 
 ## 在 ZCode 中安装
 
@@ -30,7 +32,11 @@ Plugins-Market/
   plugins/
     token-status/
       .zcode-plugin/plugin.json    插件 manifest（扩展字段 extension + slots）
-      extension/main.mjs           扩展宿主脚本
+      extension/main.mjs           扩展宿主脚本（与 token-usage 共用同一份源码）
+      README.md                    插件使用说明
+    token-usage/
+      .zcode-plugin/plugin.json    插件 manifest（扩展字段 extension + slots）
+      extension/main.mjs           扩展宿主脚本（与 token-status 共用同一份源码）
       README.md                    插件使用说明
 ```
 
@@ -38,6 +44,7 @@ Plugins-Market/
 
 - 新增插件：在 `plugins/<name>/` 放源码，在根目录 `marketplace.json` 的 `plugins` 数组里追加条目，`source` 用相对仓库根目录的路径（如 `./plugins/token-status`）
 - 修改插件：同步递增 `.zcode-plugin/plugin.json` 的 `version` 与 `marketplace.json` 对应条目的 `version`，再提交推送
+- `token-status` 与 `token-usage` 的 `extension/main.mjs` 是同一份脚本，按插件 ID 区分显示速度还是用量；改动时两个文件保持同步
 - ZCode 端更新：在插件市场的「市场源」里刷新 `plugins-market`，再到插件详情页点「更新」
 - 扩展类插件注意：`plugin.json` 的 `extension.engines.zcode` 填的是扩展 API 版本（当前宿主为 `1.4.0`，填 `^1.4.0`），不是 ZCode 应用版本号
 - 不要提交密钥、账号或本机绝对路径；插件运行数据由 ZCode 管理

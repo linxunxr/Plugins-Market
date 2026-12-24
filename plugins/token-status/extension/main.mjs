@@ -2,7 +2,6 @@ import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
-const SLOT_ID = 'token-stats';
 const COMMAND_ID = 'refresh';
 const MAX_TEXT = 40;
 const MAX_TOOLTIP = 200;
@@ -24,6 +23,9 @@ export function deactivate() {
 }
 
 function createRuntime(ctx) {
+  // token-status 与 token-usage 共用同一份扩展脚本，按插件 ID 区分显示哪一半指标
+  const isUsage = String(ctx.extension?.id ?? '').includes('token-usage');
+  const slotId = isUsage ? 'token-usage' : 'token-stats';
   const states = new Map();
   const timers = new Set();
   const stops = [];
@@ -293,30 +295,35 @@ function createRuntime(ctx) {
   }
 
   function buildSlotValue(state) {
-    const totals = state.totals;
-    const totalTokens = totals ? totals.total : state.fallbackOutput;
-    const tps = formatTpsText(state.lastTps);
-    const ttft =
-      state.phase !== 'streaming' && state.lastTtftMs !== null ? formatTtft(state.lastTtftMs) : null;
-    const total = totalTokens > 0 ? `${formatTokens(totalTokens)} tok` : null;
-    const hit =
-      totals && totals.input > 0 && totals.cacheRead > 0
-        ? Math.min(100, Math.round((totals.cacheRead / totals.input) * 100))
-        : null;
-
-    // composer.status 胶囊按钮宽约 160px（含图标与内边距），正文可用宽度约 130px。
-    // 正文只放最核心的「速度 + 本对话累计 tokens」，其余信息放进悬停提示，避免被 CSS 截断。
     let text = '';
-    if (tps && total) {
-      text = `${tps} · ${total}`;
-      if (text.length > 22) text = `${tps} · ${formatTokens(totalTokens)}`;
-    } else if (tps) {
-      text = tps;
-    } else if (total) {
-      const withCache = hit !== null ? `${total} · 缓存${hit}%` : total;
-      text = withCache.length <= 22 ? withCache : total;
-    } else if (ttft) {
-      text = `TTFT ${ttft}`;
+    if (isUsage) {
+      const totals = state.totals;
+      const totalTokens = totals ? totals.total : state.fallbackOutput;
+      const hit =
+        totals && totals.input > 0 && totals.cacheRead > 0
+          ? Math.min(100, Math.round((totals.cacheRead / totals.input) * 100))
+          : null;
+      if (totalTokens > 0) {
+        const amount = formatTokens(totalTokens);
+        if (hit !== null) {
+          const spaced = `${amount} · 缓存${hit}%`;
+          // 胶囊正文可用宽度约 105px，太长时去掉分隔空格避免出现省略号
+          text = spaced.length <= 13 ? spaced : `${amount}·缓存${hit}%`;
+        } else {
+          text = `${amount} tok`;
+        }
+      }
+    } else {
+      const tps = formatTpsText(state.lastTps);
+      const ttft =
+        state.phase !== 'streaming' && state.lastTtftMs !== null ? formatTtft(state.lastTtftMs) : null;
+      if (tps && ttft) {
+        text = `${tps} · ${ttft}`;
+      } else if (tps) {
+        text = tps;
+      } else if (ttft) {
+        text = ttft;
+      }
     }
     text = clip(text, MAX_TEXT);
 
@@ -327,9 +334,26 @@ function createRuntime(ctx) {
   }
 
   function buildTooltip(state) {
-    const totals = state.totals;
     const lines = [];
-    if (state.lastTps !== null || state.lastTtftMs !== null || state.lastOutputTokens !== null) {
+    if (isUsage) {
+      const totals = state.totals;
+      if (totals) {
+        const detail = [`输入 ${formatTokens(totals.input)}`, `输出 ${formatTokens(totals.output)}`];
+        if (totals.cacheRead > 0) {
+          const rate =
+            totals.input > 0
+              ? `（命中 ${Math.min(100, (totals.cacheRead / totals.input) * 100).toFixed(1)}%）`
+              : '';
+          detail.push(`缓存读取 ${formatTokens(totals.cacheRead)}${rate}`);
+        }
+        lines.push(`本对话：${formatTokens(totals.total)} tok（${detail.join(' · ')}）`);
+        if (totals.requests > 0) lines.push(`共 ${totals.requests} 次请求`);
+      } else if (state.fallbackOutput > 0) {
+        lines.push(
+          `本对话：已观测输出 ${formatTokens(state.fallbackOutput)} tok（未读到本地用量库，无法统计输入与缓存）`,
+        );
+      }
+    } else {
       const turn = [];
       if (state.lastTtftMs !== null) turn.push(`首字 ${formatTtft(state.lastTtftMs)}`);
       const tpsText = formatTpsText(state.lastTps);
@@ -338,22 +362,6 @@ function createRuntime(ctx) {
         turn.push(`输出 ${formatTokens(state.lastOutputTokens)} tok`);
       }
       if (turn.length > 0) lines.push(`本轮：${turn.join(' · ')}`);
-    }
-    if (totals) {
-      const detail = [`输入 ${formatTokens(totals.input)}`, `输出 ${formatTokens(totals.output)}`];
-      if (totals.cacheRead > 0) {
-        const rate =
-          totals.input > 0
-            ? `（命中 ${Math.min(100, (totals.cacheRead / totals.input) * 100).toFixed(1)}%）`
-            : '';
-        detail.push(`缓存读取 ${formatTokens(totals.cacheRead)}${rate}`);
-      }
-      lines.push(`本对话：${formatTokens(totals.total)} tok（${detail.join(' · ')}）`);
-      if (totals.requests > 0) lines.push(`共 ${totals.requests} 次请求`);
-    } else if (state.fallbackOutput > 0) {
-      lines.push(
-        `本对话：已观测输出 ${formatTokens(state.fallbackOutput)} tok（未读到本地用量库，无法统计输入与缓存）`,
-      );
     }
     if (state.model && (state.model.providerId || state.model.modelId)) {
       lines.push(`模型：${state.model.providerId}/${state.model.modelId}`);
@@ -369,7 +377,7 @@ function createRuntime(ctx) {
     if (key === state.lastValueKey) return;
     state.lastValueKey = key;
     try {
-      ctx.slots.update(SLOT_ID, value, { sessionId: state.sessionId });
+      ctx.slots.update(slotId, value, { sessionId: state.sessionId });
     } catch (error) {
       state.lastValueKey = '';
       warnOnce('slot-update', `[token-status] 更新输入框状态栏失败：${describe(error)}`);
@@ -521,7 +529,7 @@ function createRuntime(ctx) {
     for (const state of states.values()) {
       try {
         ctx.slots.update(
-          SLOT_ID,
+          slotId,
           { text: null, tooltip: null, visible: false },
           { sessionId: state.sessionId },
         );

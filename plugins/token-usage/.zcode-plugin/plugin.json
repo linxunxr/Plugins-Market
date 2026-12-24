@@ -1,0 +1,42 @@
+{
+  "name": "token-usage",
+  "version": "0.1.0",
+  "description": "在 ZCode 输入框下方显示当前对话累计消耗的 tokens 与缓存命中率；配合「输入框 Token 速度」插件使用。",
+  "author": {
+    "name": "linxun"
+  },
+  "extension": {
+    "engines": {
+      "zcode": "^1.4.0"
+    },
+    "main": "extension/main.mjs",
+    "activationEvents": ["onAvailable"],
+    "contributes": {
+      "commands": [
+        {
+          "id": "refresh",
+          "title": {
+            "zh-CN": "刷新 Token 用量",
+            "en-US": "Refresh token usage"
+          }
+        }
+      ]
+    }
+  },
+  "slots": {
+    "composer.status": [
+      {
+        "id": "token-usage",
+        "target": {
+          "command": "refresh"
+        },
+        "title": {
+          "zh-CN": "Token 用量",
+          "en-US": "Token usage"
+        },
+        "icon": "database",
+        "order": -9
+      }
+    ]
+  }
+}

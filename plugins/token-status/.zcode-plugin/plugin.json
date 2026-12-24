@@ -1,7 +1,7 @@
 {
   "name": "token-status",
-  "version": "0.1.0",
-  "description": "在 ZCode 输入框下方显示实时 token/s、首字延时，以及当前对话累计消耗的 tokens 和缓存命中率。",
+  "version": "0.2.0",
+  "description": "在 ZCode 输入框下方显示实时 token/s 与首字延时；配合「输入框 Token 用量」插件显示当前对话累计 tokens 与缓存命中率。",
   "author": {
     "name": "linxun"
   },
@@ -16,8 +16,8 @@
         {
           "id": "refresh",
           "title": {
-            "zh-CN": "刷新 Token 统计",
-            "en-US": "Refresh token usage"
+            "zh-CN": "刷新 Token 速度",
+            "en-US": "Refresh token speed"
           }
         }
       ]
@@ -31,11 +31,11 @@
           "command": "refresh"
         },
         "title": {
-          "zh-CN": "Token 统计",
-          "en-US": "Token usage"
+          "zh-CN": "Token 速度",
+          "en-US": "Token speed"
         },
         "icon": "gauge",
-        "order": 0
+        "order": -10
       }
     ]
   }

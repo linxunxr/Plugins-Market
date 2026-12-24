@@ -1,0 +1,69 @@
+# 输入框 Token 用量（token-usage）
+
+在 ZCode 输入框下方的状态栏显示当前对话累计消耗的 tokens 与缓存命中率。
+实时速度与首字延时由配套插件「输入框 Token 速度」（`token-status`）显示。
+
+## 更新记录
+
+| 日期       | 变更内容                                                                                       |
+| ---------- | ---------------------------------------------------------------------------------------------- |
+| 2026-12-24 | 初版 0.1.0：从 token-status 拆出，单独展示本对话累计 tokens 与缓存命中率（避免胶囊文字被截断） |
+
+## 显示内容
+
+输入框下方状态栏里的胶囊形按钮（数据库图标）上显示：
+
+```text
+64.2M · 缓存99%
+```
+
+- **64.2M**：当前对话累计消耗的 tokens（输入 + 输出，包含缓存命中部分）
+- **缓存99%**：缓存读取 tokens 占输入 tokens 的比例
+
+ZCode 的 `composer.status` 胶囊正文可用宽度只有约 105px，一个插件最多贡献一个胶囊，
+所以速度与首字放在配套插件 `token-status`，累计 tokens 与缓存命中率单独占这个胶囊。
+数字位数较长时会去掉分隔空格（如 `123.4M·缓存100%`）以免出现省略号。
+
+鼠标悬停显示明细：
+
+```text
+本对话：64.2M tok（输入 64.1M · 输出 130K · 缓存读取 63.5M（命中 99.2%））
+共 148 次请求
+模型：minimax-m-plan-cn/DeepSeek-Flash
+点击刷新统计
+```
+
+没有缓存数据时不显示缓存段，胶囊只显示 `N tok`。点击胶囊按钮立即刷新一次统计。
+
+## 数据来源
+
+| 数据              | 来源                                                                                                 |
+| ----------------- | ---------------------------------------------------------------------------------------------------- |
+| 本对话累计 tokens | ZCode 本地用量库 `db.sqlite` 的 `model_usage` 表，按 `session_id` 汇总 `query_source='main_turn'` 行 |
+| 缓存命中率        | 同一张表的 `cache_read_input_tokens / input_tokens`                                                  |
+| 刷新时机          | 切换/聚焦会话时、收到 `models.onDidGenerate` 的 `final` 事件后、点击胶囊时                           |
+
+`db.sqlite` 路径依次从 `ZCODE_DATA_BASE_DIR`、`~/.zcode/v2/setting.json` 的 `dataBaseDir`、`~/.zcode/v2/config.json` 的 `dataBaseDir`、用户主目录下的 `.zcode/cli/db/db.sqlite` 中查找。数据库只读打开，不会写入。
+读不到数据库时退化为只统计本次会话中 `final` 事件带回来的输出 tokens，并在悬停提示中注明。
+
+## 依赖的 ZCode 能力
+
+- 扩展宿主与扩展 API（manifest 的 `extension` 字段，`engines.zcode: ^1.4.0`，对应 ZCode Desktop 4.2.x）
+- 输入框状态槽位 `composer.status`（manifest 的 `slots` 字段，每个插件最多 1 项）
+
+## 安装
+
+插件托管在 GitHub 插件仓库 [`linxunxr/Plugins-Market`](https://github.com/linxunxr/Plugins-Market)：
+
+1. 打开 **插件市场 → 添加 → 添加插件市场**
+2. 填入仓库地址：`linxunxr/Plugins-Market`（或 `https://github.com/linxunxr/Plugins-Market`、`git@github.com:linxunxr/Plugins-Market.git`）
+3. 在 **个人 → plugins-market** 安装「输入框 Token 用量」与配套的「输入框 Token 速度」（`token-status`）
+4. 如 ZCode 提示需要确认扩展激活，按提示允许
+
+安装后在 **设置 → 插件** 可查看与管理。
+
+## 排查
+
+- 输入框下方没有显示：确认插件已启用；回到有已发送消息的对话（新对话发送第一条消息后才有用量记录）
+- 只有速度没有累计 tokens，且悬停提示说读不到本地用量库：检查 `db.sqlite` 是否存在于上面的路径之一
+- 修改插件源码后不会热更新：在插件市场里刷新市场并更新插件，或重新安装
